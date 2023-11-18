@@ -1,77 +1,85 @@
 Last time tested on 2021-10-21 using CentOS-7-x86_64-Minimal-2009.iso with yum -y update && reboot
 
-packets
-yum -y install epel-release
+### packets
 
-yum -y install gcc-c++ libevent libevent-devel openssl openssl-devel curl libcurl-devel git perl
+`yum -y install epel-release`
 
-yum -y install python-devel python3-devel hiredis-devel curl-devel  gsm-devel speex-devel opus-devel
+`yum -y install gcc-c++ libevent libevent-devel openssl openssl-devel curl libcurl-devel git perl`
 
-yum -y install spandsp spandsp-devel
+`yum -y install python-devel python3-devel hiredis-devel curl-devel  gsm-devel speex-devel opus-devel`
 
-mysql magic
-yum -y install http://repo.mysql.com/mysql-community-release-el7.rpm
+`yum -y install spandsp spandsp-devel`
 
-yum --enablerepo=mysql-connectors-community install -y mysql-connector-c++-devel
+### mysql magic
 
-ln -s /usr/include/mysql-cppconn-8/jdbc /usr/include/mysql++
+`yum -y install http://repo.mysql.com/mysql-community-release-el7.rpm`
 
-getting source
-git clone https://github.com/sems-server/sems.git /usr/src/sems
+`yum --enablerepo=mysql-connectors-community install -y mysql-connector-c++-devel`
 
-setting correct path to the mysql-c++-connector dir
-sed -i "s|/usr/include/mysql\+|/usr/include/mysql++|g" /usr/src/sems/apps/early_announce/Makefile
+`ln -s /usr/include/mysql-cppconn-8/jdbc /usr/include/mysql++`
 
-enabling spandsp for G722 codec support
-sed -i "s|#USE_SPANDSP\+|USE_SPANDSP|g" /usr/src/sems/Makefile.defs
+### getting source
 
-fixing python
-ln -s /usr/lib64/libpython3.so /usr/lib64/libpython3.6.so
+`git clone https://github.com/sems-server/sems.git /usr/src/sems`
 
-disabling broken modules
-sed -i "s|#exclude_app_modules = py_sems ivr mailbox pin_collect conf_auth mp3 examples\+|exclude_app_modules = ivr pin_collect conf_auth examples|g" /usr/src/sems/Makefile.defs
+### setting correct path to the mysql-c++-connector dir
+`sed -i "s|/usr/include/mysql\+|/usr/include/mysql++|g" /usr/src/sems/apps/early_announce/Makefile`
 
-install
-cd /usr/src/sems
+### enabling spandsp for G722 codec support
+`sed -i "s|#USE_SPANDSP\+|USE_SPANDSP|g" /usr/src/sems/Makefile.defs`
 
-make
+### fixing python
+`ln -s /usr/lib64/libpython3.so /usr/lib64/libpython3.6.so`
 
-make install
+### disabling broken modules
+`sed -i "s|#exclude_app_modules = py_sems ivr mailbox pin_collect conf_auth mp3 examples\+|exclude_app_modules = ivr pin_collect conf_auth examples|g" /usr/src/sems/Makefile.defs`
 
-symlink for sane etc location
-ln -s /usr/local/etc/sems /etc/sems
+### install
 
-configuring logging into /var/log/sems
-sed -i "s|# syslog_facility=LOCAL0\+|syslog_facility=LOCAL0|g" /etc/sems/sems.conf
+`cd /usr/src/sems`
 
-echo "local0.*      -/var/log/sems/sems.log" >> /etc/rsyslog.conf
+`make`
 
-mkdir -p /var/log/sems
+`make install`
 
-touch /var/log/sems/sems.log
+### symlink for sane etc location
+`ln -s /usr/local/etc/sems /etc/sems`
 
-perl -pi.bak -e 's#(\s+)\/var\/log\/messages#;local0.none/var/log/messages#' /etc/rsyslog.conf
+### configuring logging into /var/log/sems
+`sed -i "s|# syslog_facility=LOCAL0\+|syslog_facility=LOCAL0|g" /etc/sems/sems.conf`
 
-systemctl restart rsyslog
+`echo "local0.*      -/var/log/sems/sems.log" >> /etc/rsyslog.conf`
 
-configuring systemd service
-useradd sems
+`mkdir -p /var/log/sems`
 
-groupadd sems
+`touch /var/log/sems/sems.log`
 
-usermod -a -G sems sems
+`perl -pi.bak -e 's#(\s+)\/var\/log\/messages#;local0.none/var/log/messages#' /etc/rsyslog.conf`
 
-mkdir -p /var/run/sems
+`systemctl restart rsyslog`
 
-cp -fr /usr/src/sems/pkg/rpm/sems.systemd.service /etc/systemd/system/sems.service
+### configuring systemd service
 
-correct path to sems
-sed -i "s|/usr/sbin/sems\+|/usr/local/sbin/sems|g" /etc/systemd/system/sems.service
+`useradd sems`
 
-activating service
-systemctl enable sems.service
+`groupadd sems`
 
-systemctl start sems
+`usermod -a -G sems sems`
 
-check if all ok
-systemctl status sems
+`mkdir -p /var/run/sems`
+
+`cp -fr /usr/src/sems/pkg/rpm/sems.systemd.service /etc/systemd/system/sems.service`
+
+### correct path to sems
+
+`sed -i "s|/usr/sbin/sems\+|/usr/local/sbin/sems|g" /etc/systemd/system/sems.service`
+
+### activating service
+
+`systemctl enable sems.service`
+
+`systemctl start sems`
+
+### check if all ok
+
+`systemctl status sems`
