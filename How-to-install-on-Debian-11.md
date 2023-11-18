@@ -23,9 +23,9 @@ exclude_core_modules = g729 silk codec2 => exclude_core_modules = ivr silk codec
 Add flags in debian/rules (not sure if it is needed, but as is):
 CPPFLAGS += -DHAVE_XMLRPCPP_SSL -DSEMS_USE_SPANDSP=yes -DSEMS_USE_LIBSAMPLERATE=yes -DSEMS_USE_ZRTP=NO -DSEMS_USE_MP3=yes -DSEMS_USE_ILBC=yes -DSEMS_USE_G729=yes -DSEMS_USE_OPUS=yes
 
-### comment packages in Build-Depends: in debian/control
-### # python-dev
-### # python-sip-dev
+> comment packages in Build-Depends: in debian/control
+> # python-dev
+> # python-sip-dev
 
 exclude python modules in debian/rules
 EXCLUDED_MODULES=gateway examples mp3 twit ivr conf_auth mailbox pin_collect
@@ -35,3 +35,6 @@ dpkg-buildpackage -rfakeroot -us -uc
 export PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin
 
 dpkg -i libsems1-dev_1.7.0~dev_amd64.deb sems_1.7.0~dev_amd64.deb
+***
+
+***
